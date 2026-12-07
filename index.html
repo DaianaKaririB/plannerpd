@@ -37,7 +37,7 @@ h1.ttl{font-family:'Sketchy Notes',Figtree,sans-serif;font-weight:400;font-size:
 .col h3 span.c{background:var(--gray);border-radius:999px;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .chip .ic{width:18px;height:18px}
 .chip[aria-pressed=true] .ic{color:#fff!important}
-.ch-nao .ic{color:var(--blue)}.ch-and .ic{color:var(--blue)}.ch-con .ic{color:var(--tq)}.ch-can .ic{color:var(--mute)}.ch-adi .ic{color:var(--tq)}
+.ch-nao .ic{color:var(--blue)}.ch-and .ic{color:var(--blue)}.ch-con .ic{color:var(--tq)}.ch-can .ic{color:var(--mute)}.ch-adi .ic{color:var(--tq)}.ch-val .ic{color:light-dark(#b7791f,#f2b450)}
 .chip b{background:var(--gray);border-radius:999px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px!important}
 .chip[aria-pressed=true] b{background:rgba(255,255,255,.25)}
 .load .lt{display:inline-flex;align-items:center;gap:6px}
@@ -165,6 +165,8 @@ button.lab:hover .tt{color:var(--blue);text-decoration:underline}
 .st-con{background:var(--tq);color:light-dark(#fff,#04211f)}
 .st-can{background:var(--gray);color:var(--mute);border-color:var(--line)}
 .st-can strong{text-decoration:line-through}
+.st-val{--w:light-dark(#b7791f,#f2b450);background:light-dark(#fff4dd,#3a2a0e);border:2px solid var(--w);color:light-dark(#7a4f0a,#ffd89a)}
+.bar.st-val .due{background:var(--card)}
 .st-adi{background:repeating-linear-gradient(135deg,var(--tq-l) 0 8px,transparent 8px 16px),var(--card);border:2px dashed var(--tq);color:var(--adi)}
 .empty{padding:48px 20px;text-align:center;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
@@ -270,6 +272,7 @@ textarea.field{padding:10px 12px;min-height:80px;resize:vertical}
 <symbol id="i-st-and" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
 <symbol id="i-st-con" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16.2 9.4"/></symbol>
 <symbol id="i-st-can" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+<symbol id="i-st-val" viewBox="0 0 24 24"><path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5v3a4 4 0 0 0 1.6 3.2L12 12l2.4-2.3A4 4 0 0 0 16 6.5v-3M8 20.5v-3a4 4 0 0 1 1.6-3.2L12 12l2.4 2.3a4 4 0 0 1 1.6 3.2v3"/></symbol>
 <symbol id="i-st-adi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.5 6.5 6a2 2 0 0 1 1.9-1.4h7.2A2 2 0 0 1 17.5 6l2.5 7.5v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="4.5"/><path d="M3.5 10h17M10 15h5M13 13l2 2-2 2"/></symbol>
@@ -419,7 +422,7 @@ textarea.field{padding:10px 12px;min-height:80px;resize:vertical}
 const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ST=[['nao','Não iniciado'],['and','Em andamento'],['con','Concluído'],['can','Cancelado'],['adi','Adiada']];
+const ST=[['nao','Não iniciado'],['and','Em andamento'],['val','Aguardando validação do PO'],['con','Concluído'],['can','Cancelado'],['adi','Adiada']];
 const PR=[['alta','Alta',3],['media','Média',2],['baixa','Baixa',1],['sem','Sem status',0]];
 const stName=k=>(ST.find(s=>s[0]===k)||ST[0])[1];
 const prOf=k=>PR.find(p=>p[0]===k)||PR[3];
@@ -504,7 +507,7 @@ function render(){
   const nb=groups.reduce((t,g)=>t+g[2].length,0);
   $('#blT').textContent=`${nb} demanda${nb===1?'':'s'}`;
   $('#bl').innerHTML=nb?'':'<p class="note" style="margin:0">Backlog vazio.</p>';$('#bl').innerHTML+=groups.filter(g=>g[2].length).map(([t,ic,ds,e])=>`<div class="col"><h3><span class="t"><span class="ib"><svg class="ic" aria-hidden="true"><use href="#i-${ic}"/></svg></span>${t}</span><span class="c">${ds.length}</span></h3>${ds.length?ds.map(d=>{const s=sysOf(d.sys),p=prOf(d.pri);
-    return `<div class="card"><button class="open" data-id="${esc(d.id)}"><span class="tt">${esc(d.title)}</span><span class="stag" style="--c:${esc(s.color)}"><span>${esc(s.name)}</span></span><span class="meta"><span class="pr" title="Prioridade ${p[1]}"><span class="sig l${p[2]}"><i></i><i></i><i></i></span>${p[1]}</span>${d.jira?'<span class="jt" title="Tem link do Jira"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Jira</span>':''}</span><span class="meta"><span class="stag sm" style="--c:${({nao:'var(--blue)',and:'var(--blue)',con:'var(--tq)',can:'#8a97a0',adi:'var(--tq)'})[d.status]||'var(--blue)'}"><svg class="ic" aria-hidden="true"><use href="#i-st-${esc(d.status)}"/></svg><span>${stName(d.status)}</span></span>${fmt(d)}</span></button><button class="btn sm" data-plan="${esc(d.id)}" title="Planejar na semana exibida"><svg class="ic s" aria-hidden="true"><use href="#i-arrow"/></svg>Trazer</button></div>`}).join(''):`<p class="e">${e}</p>`}</div>`).join('');
+    return `<div class="card"><button class="open" data-id="${esc(d.id)}"><span class="tt">${esc(d.title)}</span><span class="stag" style="--c:${esc(s.color)}"><span>${esc(s.name)}</span></span><span class="meta"><span class="pr" title="Prioridade ${p[1]}"><span class="sig l${p[2]}"><i></i><i></i><i></i></span>${p[1]}</span>${d.jira?'<span class="jt" title="Tem link do Jira"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Jira</span>':''}</span><span class="meta"><span class="stag sm" style="--c:${({nao:'var(--blue)',val:'#d4912a',and:'var(--blue)',con:'var(--tq)',can:'#8a97a0',adi:'var(--tq)'})[d.status]||'var(--blue)'}"><svg class="ic" aria-hidden="true"><use href="#i-st-${esc(d.status)}"/></svg><span>${stName(d.status)}</span></span>${fmt(d)}</span></button><button class="btn sm" data-plan="${esc(d.id)}" title="Planejar na semana exibida"><svg class="ic s" aria-hidden="true"><use href="#i-arrow"/></svg>Trazer</button></div>`}).join(''):`<p class="e">${e}</p>`}</div>`).join('');
   $('#outside').textContent='';
   $('#sample').textContent=S.sample?'Demandas e sistemas de exemplo — edite ou exclua à vontade.':'';
   $('#legend').innerHTML=ST.map(([k,l])=>`<span><i class="st-${k}"></i>${l}</span>`).join('');
@@ -517,7 +520,7 @@ function render(){
     return{s,ds,by,tot};
   });
   const mx=Math.max(5,...load.map(l=>l.tot));
-  const colors={nao:'var(--blue-l)',and:'var(--blue)',con:'var(--tq)',adi:'var(--tq-l)'};
+  const colors={val:'#f2b450',nao:'var(--blue-l)',and:'var(--blue)',con:'var(--tq)',adi:'var(--tq-l)'};
   const act=load.filter(l=>l.ds.length).sort((a,b)=>b.tot-a.tot),idle=load.filter(l=>!l.ds.length);
   $('#load').innerHTML='<span class="lt"><svg class="ic s" aria-hidden="true"><use href="#i-pulse"/></svg>Carga da semana</span>'+(!load.length?'<span class="lt">Cadastre sistemas para ver a carga.</span>':
     [...act,...idle].map(({s,ds,tot})=>{const al=ds.filter(d=>d.pri==='alta').length;
