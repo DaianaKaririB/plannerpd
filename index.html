@@ -120,6 +120,10 @@ button.lab:hover .tt{color:var(--blue);text-decoration:underline}
 .bar .due.soon{background:var(--acc-soft);color:var(--acc-ink)}
 .bar .due.late{background:var(--danger);color:#fff}
 .bar.one .due{margin-left:0;margin-top:2px}
+.lab .prt{display:none}
+.lab .jt{font-size:0;gap:0}
+.lab .jt .ic{width:15px;height:15px}
+.lab .meta{gap:8px}
 .dln{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
 .dln .ic{width:13px;height:13px;color:var(--blue)}
 .dln.today,.dln.soon{color:var(--blue);font-weight:800}
@@ -484,7 +488,7 @@ function render(){
     const done=d.status==='con'||d.status==='can',dd=diff(t,b),urg=done?'':dd<0?'late':dd===0?'today':dd===1?'soon':'';
     const dday=`${b.getDate()} ${M[b.getMonth()]}`,dueLong=urg==='late'?`Atrasada · ${dday}`:urg==='today'?'Entrega hoje':urg==='soon'?'Entrega amanhã':`Entrega ${WD[b.getDay()]}, ${dday}`;
     const flag='<svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>';
-    h+=`<div class="row"><button class="lab" data-id="${esc(d.id)}" title="${esc(d.title)}"><span class="tt">${esc(d.title)}</span><span class="stag" style="--c:${esc(s.color)}"><span>${esc(s.name)}</span></span><span class="meta"><span class="pr" title="Prioridade ${p[1]}"><span class="sig l${p[2]}"><i></i><i></i><i></i></span><span class="prt">${p[1]}</span></span><span class="dln ${urg}">${flag}${dueLong}</span>${d.jira?'<span class="jt" title="Tem link do Jira"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Jira</span>':''}</span></button>`+
+    h+=`<div class="row"><button class="lab" data-id="${esc(d.id)}" title="${esc(d.title)}"><span class="tt">${esc(d.title)}</span><span class="stag" style="--c:${esc(s.color)}"><span>${esc(s.name)}</span></span><span class="meta"><span class="pr" title="Prioridade ${p[1]}"><span class="sig l${p[2]}"><i></i><i></i><i></i></span><span class="prt">${p[1]}</span></span>${d.jira?'<span class="jt" title="Tem link do Jira"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Jira</span>':''}</span></button>`+
       days.map((x,i)=>`<div class="day${isT(x)?' today':''}" style="grid-column:${i+2}"></div>`).join('')+
       `<button class="bar st-${esc(d.status)}${ei===si?' one':''}${cl?' cl':''}${cr?' cr':''}" data-id="${esc(d.id)}" style="grid-column:${si+2}/${ei+3}" title="${esc(d.title)} · ${stName(d.status)} · ${range} · ${dueLong}"><strong>${cl?'‹ ':''}${stName(d.status)}${cr?' ›':''}</strong><span class="due ${urg}">${flag}${urg==="late"?"Atrasada":urg==="today"?"Hoje":urg==="soon"?"Amanhã":dday}</span></button></div>`;
   }
