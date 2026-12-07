@@ -112,6 +112,18 @@ button.lab:hover .tt{color:var(--blue);text-decoration:underline}
 .lab .tt,.card .open .tt{flex:1 1 100%;-webkit-line-clamp:2}
 .lab .stag,.card .open .stag{align-self:center;height:24px;padding:0 11px;font-size:12.5px}
 .lab .meta,.card .open .meta{flex:none}
+.bar .due{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:12px;opacity:1;background:rgba(255,255,255,.24);border-radius:999px;padding:2px 8px 2px 6px;white-space:nowrap}
+.bar .due .ic{width:13px;height:13px;stroke-width:2.4}
+.bar.st-nao .due,.bar.st-adi .due{background:var(--card)}
+.bar.st-can .due{background:transparent}
+.bar .due.today{background:var(--acc);color:var(--acc-ink)}
+.bar .due.soon{background:var(--acc-soft);color:var(--acc-ink)}
+.bar .due.late{background:var(--danger);color:#fff}
+.bar.one .due{margin-left:0;margin-top:2px}
+.dln{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
+.dln .ic{width:13px;height:13px;color:var(--blue)}
+.dln.today,.dln.soon{color:var(--blue);font-weight:800}
+.dln.late{color:var(--danger);font-weight:800}.dln.late .ic{color:var(--danger)}
 .bar.one{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;border-radius:16px;padding:3px 10px;font-size:12px}
 .bar.one strong{font-size:12px;max-width:100%}
 .card .open{flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:4px 10px!important}
@@ -266,6 +278,7 @@ textarea.field{padding:10px 12px;min-height:80px;resize:vertical}
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v1.5a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-1.5"/></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V5.5a2 2 0 0 1 2-2h6.7a2 2 0 0 1 1.4.6l7.3 7.3a2 2 0 0 1 0 2.8l-6.7 6.7a2 2 0 0 1-2.8 0L4.1 13.6a2 2 0 0 1-.6-1.4z"/><circle cx="8.3" cy="8.3" r="1.4"/></symbol>
 <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5 11 13"/><path d="M18 14v3.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 4 17.5v-9A2.5 2.5 0 0 1 6.5 6H10"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4.5"/><path d="M5.5 4.5c4-2.4 7 2.4 13 0v9c-6 2.4-9-2.4-13 0" style="fill:currentColor;fill-opacity:.25"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
 </defs></svg>
 <header class="top">
@@ -407,6 +420,7 @@ const PR=[['alta','Alta',3],['media','Média',2],['baixa','Baixa',1],['sem','Sem
 const stName=k=>(ST.find(s=>s[0]===k)||ST[0])[1];
 const prOf=k=>PR.find(p=>p[0]===k)||PR[3];
 const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 const W=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const KEY='ux-planner-state';
 let S=JSON.parse($('#state').textContent);
@@ -467,9 +481,12 @@ function render(){
     const cl=a<mon,cr=b>last;
     if(si>n-1){si=n-1}if(ei<si){ei=si}
     const range=+a===+b?`${a.getDate()} ${M[a.getMonth()]}`:`${a.getDate()}${a.getMonth()===b.getMonth()?'':' '+M[a.getMonth()]}–${b.getDate()} ${M[b.getMonth()]}`;
-    h+=`<div class="row"><button class="lab" data-id="${esc(d.id)}" title="${esc(d.title)}"><span class="tt">${esc(d.title)}</span><span class="stag" style="--c:${esc(s.color)}"><span>${esc(s.name)}</span></span><span class="meta"><span class="pr" title="Prioridade ${p[1]}"><span class="sig l${p[2]}"><i></i><i></i><i></i></span><span class="prt">${p[1]}</span></span>${d.jira?'<span class="jt" title="Tem link do Jira"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Jira</span>':''}</span></button>`+
+    const done=d.status==='con'||d.status==='can',dd=diff(t,b),urg=done?'':dd<0?'late':dd===0?'today':dd===1?'soon':'';
+    const dday=`${b.getDate()} ${M[b.getMonth()]}`,dueLong=urg==='late'?`Atrasada · ${dday}`:urg==='today'?'Entrega hoje':urg==='soon'?'Entrega amanhã':`Entrega ${WD[b.getDay()]}, ${dday}`;
+    const flag='<svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>';
+    h+=`<div class="row"><button class="lab" data-id="${esc(d.id)}" title="${esc(d.title)}"><span class="tt">${esc(d.title)}</span><span class="stag" style="--c:${esc(s.color)}"><span>${esc(s.name)}</span></span><span class="meta"><span class="pr" title="Prioridade ${p[1]}"><span class="sig l${p[2]}"><i></i><i></i><i></i></span><span class="prt">${p[1]}</span></span><span class="dln ${urg}">${flag}${dueLong}</span>${d.jira?'<span class="jt" title="Tem link do Jira"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Jira</span>':''}</span></button>`+
       days.map((x,i)=>`<div class="day${isT(x)?' today':''}" style="grid-column:${i+2}"></div>`).join('')+
-      `<button class="bar st-${esc(d.status)}${ei===si?' one':''}${cl?' cl':''}${cr?' cr':''}" data-id="${esc(d.id)}" style="grid-column:${si+2}/${ei+3}" title="${esc(d.title)} · ${stName(d.status)} · ${range}"><strong>${cl?'‹ ':''}${stName(d.status)}${cr?' ›':''}</strong><span>${range}</span></button></div>`;
+      `<button class="bar st-${esc(d.status)}${ei===si?' one':''}${cl?' cl':''}${cr?' cr':''}" data-id="${esc(d.id)}" style="grid-column:${si+2}/${ei+3}" title="${esc(d.title)} · ${stName(d.status)} · ${range} · ${dueLong}"><strong>${cl?'‹ ':''}${stName(d.status)}${cr?' ›':''}</strong><span class="due ${urg}">${flag}${urg==="late"?"Atrasada":urg==="today"?"Hoje":urg==="soon"?"Amanhã":dday}</span></button></div>`;
   }
   g.innerHTML=h;
   // backlog
